@@ -11,6 +11,7 @@ train은 이 두 함수로 "가장 자주 붙어 나오는 pair를 새 token으�
 """
 import json
 from pathlib import Path
+from itertools import pairwise
 
 PAD_TOKEN, UNK_TOKEN, BOS_TOKEN, EOS_TOKEN = "<pad>", "<unk>", "<bos>", "<eos>"
 SPECIAL_TOKENS = [PAD_TOKEN, UNK_TOKEN, BOS_TOKEN, EOS_TOKEN]
@@ -21,15 +22,18 @@ NUM_BYTES = 256
 
 def get_pair_counts(ids: list[int]) -> dict[tuple[int, int], int]:
     """
-    TODO 1 (약 3줄): 인접한 token pair가 몇 번 나오는지 셉니다.
+    인접한 token pair가 몇 번 나오는지 셉니다.
 
     예시:
         get_pair_counts([1, 2, 1, 2, 3]) -> {(1, 2): 2, (2, 1): 1, (2, 3): 1}
         get_pair_counts([])              -> {}
-
-    힌트: zip(ids, ids[1:])를 쓰면 인접 쌍을 순회할 수 있습니다.
     """
-    raise NotImplementedError("get_pair_counts를 구현하세요.")
+    pair_counts = {}
+
+    for pair in pairwise(ids):
+        pair_counts[pair] = pair_counts.get(pair, 0) + 1
+
+    return pair_counts
 
 
 def merge_pair(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
