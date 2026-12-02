@@ -38,8 +38,6 @@ def get_pair_counts(ids: list[int]) -> dict[tuple[int, int], int]:
 
 def merge_pair(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
     """
-    TODO 2 (약 7줄): ids에서 pair가 나타나는 모든 자리를 new_id 하나로 바꿉니다.
-
     예시:
         merge_pair([1, 2, 1, 2, 3], (1, 2), 99) -> [99, 99, 3]
         merge_pair([5, 5, 5],       (5, 5), 99) -> [99, 5]   # 겹쳐서 쓰지 않음
@@ -49,7 +47,21 @@ def merge_pair(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
     - 왼쪽부터 훑으면서 매칭되면 두 칸을 건너뜁니다. 겹쳐서 치환하면 안 됩니다.
     - 입력 리스트를 제자리에서 수정하지 말고 새 리스트를 반환하세요.
     """
-    raise NotImplementedError("merge_pair를 구현하세요.")
+
+    result = []
+    i = 0
+
+    ids_len = len(ids)
+
+    while i < ids_len:
+        if i + 1 < ids_len and (ids[i], ids[i + 1]) == pair:
+            result.append(new_id)
+            i += 2
+        else:
+            result.append(ids[i])
+            i += 1
+
+    return result
 
 
 class BPETokenizer:
