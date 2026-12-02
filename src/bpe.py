@@ -92,8 +92,6 @@ class BPETokenizer:
 
     def train(self, corpus: str):
         """
-        TODO 3 (약 7줄): while 본문에서 merge 하나를 학습합니다.
-
         반복할 때마다:
           1) ids의 인접 pair 빈도를 셉니다. pair가 없으면 중단합니다.
           2) 가장 자주 나온 pair를 고릅니다. 빈도가 같으면 ID가 작은 pair를 고릅니다.
@@ -112,7 +110,23 @@ class BPETokenizer:
         self._init_special_tokens()
         ids = [b + BYTE_OFFSET for b in corpus.encode("utf-8")]
         while len(self.id_to_token) < self.vocab_size:
-            raise NotImplementedError("BPETokenizer.train의 병합 루프를 구현하세요.")
+            counts = get_pair_counts(ids=ids)
+
+            if not counts:
+                break
+
+            best_pair = max(counts, key=lambda p: (counts[p], -p[0], -p[1]))
+            if counts[best_pair] < 2:
+                break
+
+            new_id = len(self.id_to_token)
+            new_token = self.id_to_token[best_pair[0]] + self.id_to_token[best_pair[1]]
+
+            self.id_to_token[new_id] = new_token
+            self.token_to_id[new_token] = new_id
+            self.merges.append(best_pair)
+
+            ids = merge_pair(ids=ids, pair=best_pair, new_id=new_id)
         return self
 
     def save(self, path):
