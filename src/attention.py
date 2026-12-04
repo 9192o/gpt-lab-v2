@@ -7,6 +7,7 @@ Causal Multi-Head Self-Attention.  (교재 3.6.2)  ★ 이 과정의 핵심입�
 score, mask, softmax 계산은 Day 4에 만든 scaled_dot_product_attention을 그대로 사용합니다.
 여기서 새로 익힐 개념은 "d_out개의 feature를 num_heads개 head로 나누어 동시에 계산하고 다시 합치는 것"입니다.
 """
+
 import torch
 import torch.nn as nn
 
@@ -31,7 +32,8 @@ class MultiHeadAttention(nn.Module):
         self.dropout = nn.Dropout(dropout)
         # 미래 위치(대각선 위쪽)가 1인 상삼각 행렬. 대각선(자기 자신)은 가리지 않습니다.
         self.register_buffer(
-            "mask", torch.triu(torch.ones(context_length, context_length), diagonal=1))
+            "mask", torch.triu(torch.ones(context_length, context_length), diagonal=1)
+        )
 
     def forward(self, x, causal_mask=True, return_attention_weights=False):
         """
@@ -63,4 +65,38 @@ class MultiHeadAttention(nn.Module):
         - 결합할 때 축을 바꾼 뒤 바로 view              -> RuntimeError (memory layout 문제)
         - self.dropout을 넘기지 않음                   -> attention dropout 테스트 실패
         """
-        raise NotImplementedError("MultiHeadAttention.forward를 구현하세요.")
+        B, T, d_in = x.shape
+        H, D = self.num_heads, self.head_dim
+
+        queries = self.W_query(x)
+        keys = self.W_key(x)
+        values = self.W_value(x)
+
+        queries = queries.reshape(B, T, H, D)
+        keys = keys.reshape(B, T, H, D)
+        values = values.reshape(B, T, H, D)
+
+        queries = queries.transpose(1, 2)
+        keys = keys.transpose(1, 2)
+        values = values.transpose(1, 2)
+
+        mask = None
+        if causal_mask:
+            mask = self.mask[:T, :T].bool()
+
+        context_vec, attn_weights = scaled_dot_product_attention(
+            queries=queries,
+            keys=keys,
+            values=values,
+            mask=mask,
+            dropout=self.dropout,
+        )
+
+        context_vec = context_vec.transpose(1, 2)
+        context_vec = context_vec.contiguous().view(B, T, H * D)
+
+        context_vec = self.out_proj(context_vec)
+
+        if return_attention_weights:
+            return context_vec, attn_weights
+        return context_vec
