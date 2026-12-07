@@ -143,7 +143,7 @@ class GPTModel(nn.Module):
 
     def forward(self, in_idx):
         """
-        TODO (약 7줄): token ID에서 logits까지 계산합니다.
+        token ID에서 logits까지 계산합니다.
 
             in_idx (B, T)
             -> token embedding (B, T, C) + position embedding (T, C)   브로드캐스팅으로 더함
@@ -153,7 +153,22 @@ class GPTModel(nn.Module):
         - 위치 인덱스는 0..T-1입니다. 입력과 같은 device에 만들어야 GPU에서 오류가 나지 않습니다.
         - logits는 softmax 전 점수입니다. loss는 train.py의 calc_loss_batch에서 계산합니다.
         """
-        raise NotImplementedError("GPTModel.forward를 구현하세요.")
+        _, T = in_idx.shape
+
+        tokens = self.tok_emb(in_idx)
+        positions = self.pos_emb(torch.arange(T, device=in_idx.device))
+
+        embeddings = tokens + positions
+
+        x = self.drop_emb(embeddings)
+
+        x = self.trf_blocks(x)
+
+        x = self.final_norm(x)
+
+        x = self.out_head(x)
+
+        return x
 
 
 def generate_text_simple(model, idx, max_new_tokens, context_size):
