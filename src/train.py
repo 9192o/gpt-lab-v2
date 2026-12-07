@@ -9,6 +9,7 @@ GPT 사전 학습 유틸리티.  (교재 5장, 부록 D.3)
 """
 import matplotlib.pyplot as plt
 import torch
+import torch.nn.functional as F
 
 try:
     from .model import generate_text_simple
@@ -27,7 +28,7 @@ def token_ids_to_text(token_ids, tokenizer):
 
 def calc_loss_batch(input_batch, target_batch, model, device):
     """
-    TODO (2줄): 한 batch의 next-token cross entropy를 계산합니다.  (교재 5.1.2)
+    한 batch의 next-token cross entropy를 계산합니다.  (교재 5.1.2)
 
         logits  (B, T, vocab_size) = model(input_batch)
         target  (B, T)
@@ -40,7 +41,13 @@ def calc_loss_batch(input_batch, target_batch, model, device):
              vocab_size=200이면 ln(200) ≈ 5.3. 크게 다르면 펼치는 순서를 의심하세요.
     """
     input_batch, target_batch = input_batch.to(device), target_batch.to(device)
-    raise NotImplementedError("calc_loss_batch를 구현하세요.")
+
+    logits = model(input_batch)
+
+    return F.cross_entropy(
+        logits.flatten(0, 1),
+        target_batch.flatten(0, 1),
+    )
 
 
 def calc_loss_loader(data_loader, model, device, num_batches=None):
