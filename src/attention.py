@@ -76,4 +76,8 @@ class MultiHeadAttention(nn.Module):
         else:
             mask = None
         context_vec, attn_weights = scaled_dot_product_attention(queries, keys, values, mask, self.dropout)
-
+        context_vec = context_vec.transpose(1, 2).contiguous().view(B, T, self.d_out)
+        context_vec = self.out_proj(context_vec)
+        if return_attention_weights:
+            return (context_vec, attn_weights)
+        return context_vec
