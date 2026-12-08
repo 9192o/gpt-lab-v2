@@ -37,7 +37,7 @@ class MultiHeadAttention(nn.Module):
 
     def forward(self, x, causal_mask=True, return_attention_weights=False):
         """
-        TODO (약 8줄): head를 나누고, Day 4 함수로 attention을 계산한 뒤, head를 다시 합칩니다.
+        head를 나누고, Day 4 함수로 attention을 계산한 뒤, head를 다시 합칩니다.
 
             B, T, d_in = x.shape
             H, D = self.num_heads, self.head_dim          # self.d_out == H * D

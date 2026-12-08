@@ -105,7 +105,9 @@ def prepare_data(
     train_rows_for_cls = train_rows[val_size:]
 
     # 감성 분류 val/test 리뷰가 사전 학습 텍스트에 섞이지 않도록 분류 train 부분만 사용합니다.
-    _write_lm_files(train_rows_for_cls, lm_char_limit=lm_char_limit, val_ratio=val_ratio)
+    _write_lm_files(
+        train_rows_for_cls, lm_char_limit=lm_char_limit, val_ratio=val_ratio
+    )
     _write_jsonl(SENTIMENT_TRAIN_PATH, train_rows_for_cls)
     _write_jsonl(SENTIMENT_VAL_PATH, val_rows)
     _write_jsonl(SENTIMENT_TEST_PATH, test_rows)
