@@ -23,7 +23,7 @@ python download_data.py
 python tools/selfcheck.py --day 1
 ```
 
-Day 1은 코드 없이 LLM과 GPT의 기본 개념을 공부하는 날입니다. TODO 구현은 Day 2의 BPE부터 시작합니다. 처음에는 전체 테스트가 실패하는 것이 정상입니다. 현재 Day의 TODO를 직접 구현하고 해당 테스트부터 통과시키세요.
+Day 1은 개념 학습이며, 구현은 Day 2의 BPE에서 시작합니다. 과제를 실습할 때는 각 Day의 테스트를 순서대로 실행하세요. 이 브랜치의 구현과 실험은 [실습 노트북](gpt-lab.ipynb)에서 확인할 수 있습니다.
 
 모든 명령은 프로젝트 루트(`README.md`가 있는 폴더)에서 실행합니다.
 
@@ -40,6 +40,10 @@ Day 1은 코드 없이 LLM과 GPT의 기본 개념을 공부하는 날입니다.
    cd C:\path\to\gpt-lab-v2
    ```
 3. 위 "빠른 시작" 명령을 순서대로 실행합니다. PowerShell에서 `conda activate`가 동작하지 않으면 `conda init powershell` 실행 후 터미널을 다시 엽니다.
+
+로컬에서는 프로젝트 루트에서 [gpt-lab.ipynb](gpt-lab.ipynb)를 열고 `gpt-lab` 환경을 커널로 선택하세요. CUDA를 지원하는 PyTorch가 설치되어 있으면 환경설정 셀에서 자동으로 GPU를 선택합니다. PyTorch를 교체한 뒤에는 커널을 재시작하세요.
+
+노트북의 공통 테스트 셀은 실행마다 새 임시 경로를 사용합니다. Windows에서 pytest 권한 오류가 있었다면 노트북을 다시 열고 **단계별 테스트와 selfcheck 실행 helper** 셀을 먼저 실행하세요.
 
 ### Colab
 
@@ -98,6 +102,15 @@ Day 1의 교재 1장 읽기 안내와 참고 자료(영상, 인터랙티브 시�
 | Smoke | 5천 자, vocab 300, context 32                               | 반드시 실행                   |
 | Light | 10만 자, vocab 1000, context 64                             | Smoke 통과 후 이어서 실행     |
 | Basic | 사전 학습 텍스트 전체(약 140만 자), vocab 3000, context 128 | 여건이 허락하는 범위까지 실행 |
+
+## 이 브랜치의 실행 결과
+
+- 전체 테스트 **84개 통과**. 로컬 GPU에서 Smoke와 Light 사전 학습 및 감성 분류를 실행했습니다.
+- 사전 학습의 검증 loss는 Smoke **5.802 → 4.434**, Light **7.063 → 5.632**였습니다.
+- Light 분류 검증 정확도는 **57.19%**였습니다. 검증 로더의 앞 5배치(320개)에서 측정한 값입니다.
+- Basic은 저장된 실행에서 `RUN_BASIC = False`로 두었습니다.
+
+실행 조건, 생성 예시, 검증 결과 해석은 [REPORT.md](REPORT.md)에 정리했습니다.
 
 ## AI 활용
 
