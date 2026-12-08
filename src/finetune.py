@@ -86,7 +86,7 @@ class NSMCDataset(Dataset):
 
 def prepare_for_classification(model, num_classes=2):
     """
-    TODO 1 (약 6줄): 사전 학습한 GPTModel을 분류 모델로 바꿉니다.  (교재 6.5)
+    사전 학습한 GPTModel을 분류 모델로 바꿉니다.  (교재 6.5)
 
     1) 모든 parameter를 동결합니다 (requires_grad=False).
     2) out_head를 (emb_dim -> num_classes) Linear로 교체합니다.
@@ -97,7 +97,17 @@ def prepare_for_classification(model, num_classes=2):
 
     out_head를 교체하면 이 model로는 더 이상 다음 token을 생성할 수 없습니다.
     """
-    raise NotImplementedError("prepare_for_classification을 구현하세요.")
+    for param in model.parameters():
+        param.requires_grad = False
+    model.out_head = nn.Linear(model.out_head.in_features, num_classes)
+
+    for param in model.trf_blocks[-1].parameters():
+        param.requires_grad = True
+
+    for param in model.final_norm.parameters():
+        param.requires_grad = True
+
+    return model
 
 
 def last_token_logits(model, input_batch, pad_token_id=0):
