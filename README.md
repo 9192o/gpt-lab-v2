@@ -49,24 +49,24 @@ Day 1은 코드 없이 LLM과 GPT의 기본 개념을 공부하는 날입니다.
 
 `python download_data.py`가 NSMC 원본을 내려받아 다음 파일을 `data/`에 만듭니다. 노트북은 파일이 없으면 자동으로 실행합니다. 생성된 데이터와 checkpoint는 `.gitignore`에 포함되어 있으므로 commit하지 않습니다.
 
-| 파일 | 용도 |
-| --- | --- |
-| `data/nsmc_lm_train.txt`, `data/nsmc_lm_val.txt` | next-token 사전 학습 텍스트 |
-| `data/nsmc_sentiment_{train,val,test}.jsonl` | 감성 분류 데이터 |
-| `data/nsmc_bpe_vocab_smoke.json`, `data/nsmc_bpe_vocab_light.json` | 제공 BPE vocabulary |
+| 파일                                                               | 용도                        |
+| ------------------------------------------------------------------ | --------------------------- |
+| `data/nsmc_lm_train.txt`, `data/nsmc_lm_val.txt`                   | next-token 사전 학습 텍스트 |
+| `data/nsmc_sentiment_{train,val,test}.jsonl`                       | 감성 분류 데이터            |
+| `data/nsmc_bpe_vocab_smoke.json`, `data/nsmc_bpe_vocab_light.json` | 제공 BPE vocabulary         |
 
 ## 직접 구현하는 범위
 
-| Day | 파일 | 구현 대상 |
-| ---: | --- | --- |
-| 2 | `src/bpe.py` | `get_pair_counts`, `merge_pair`, `BPETokenizer.train`의 병합 루프 |
-| 3 | `src/dataset.py` | `GPTDatasetV1.__init__`의 슬라이딩 윈도 루프 |
-| 4 | `src/attention_practice.py` | `scaled_dot_product_attention` (Day 5에서 재사용) |
-| 5 | `src/attention.py` | `MultiHeadAttention.forward` |
-| 6 | `src/model.py` | `LayerNorm.forward`, `FeedForward.__init__`의 `self.layers`, `TransformerBlock.forward` |
-| 7 | `src/model.py` | `GPTModel.forward`, `generate_text_simple` |
-| 7 | `src/train.py` | `calc_loss_batch` |
-| 8 | `src/finetune.py` | `prepare_for_classification`, `last_token_logits` |
+|  Day | 파일                        | 구현 대상                                                                               |
+| ---: | --------------------------- | --------------------------------------------------------------------------------------- |
+|    2 | `src/bpe.py`                | `get_pair_counts`, `merge_pair`, `BPETokenizer.train`의 병합 루프                       |
+|    3 | `src/dataset.py`            | `GPTDatasetV1.__init__`의 슬라이딩 윈도 루프                                            |
+|    4 | `src/attention_practice.py` | `scaled_dot_product_attention` (Day 5에서 재사용)                                       |
+|    5 | `src/attention.py`          | `MultiHeadAttention.forward`                                                            |
+|    6 | `src/model.py`              | `LayerNorm.forward`, `FeedForward.__init__`의 `self.layers`, `TransformerBlock.forward` |
+|    7 | `src/model.py`              | `GPTModel.forward`, `generate_text_simple`                                              |
+|    7 | `src/train.py`              | `calc_loss_batch`                                                                       |
+|    8 | `src/finetune.py`           | `prepare_for_classification`, `last_token_logits`                                       |
 
 이름과 구조는 교재 코드(`GPTDatasetV1`, `MultiHeadAttention`, `GPTModel`, `train_model_simple`, `train_classifier_simple` 등)를 따릅니다. BPE의 특수 token·encode·decode·save·load, `create_dataloader_v1`, 각 모듈의 생성자, GELU, `train_model_simple`·평가·checkpoint·sampling(`src/train.py`), 감성 데이터셋과 `train_classifier_simple`(`src/finetune.py`), 실행 규모별 설정(`src/configs.py`)은 제공됩니다. 제공 코드를 다시 작성할 필요는 없지만 핵심 함수가 어디서 호출되는지는 읽어야 합니다.
 
@@ -78,25 +78,25 @@ Day는 학습 순서를 구분하는 이름입니다. 현재 Day의 테스트와
 
 각 Day의 TODO를 작성하기 전에 교재 『밑바닥부터 만들면서 배우는 LLM』의 해당 범위를 먼저 읽습니다. 읽을 범위와 교재와 다른 점은 과제 문서의 각 Day 절에 있습니다.
 
-| Day | 주제 | 먼저 읽을 교재 | 확인 명령 |
-| ---: | --- | --- | --- |
-| 1 | LLM과 GPT 기본 개념 (코드 없음) | 1장 전체(1.1~1.8) | `python tools/selfcheck.py --day 1` |
-| 2 | byte-level BPE | 2.1~2.5 | `python tools/selfcheck.py --day 2` |
-| 3 | Next-token Dataset과 Embedding | 2.6~2.8 | `python tools/selfcheck.py --day 3` |
-| 4 | Single-head Attention | 3.1~3.4, 3.5.1 | `python tools/selfcheck.py --day 4` |
-| 5 | Causal Multi-Head Attention | 3.5.2~3.5.3, 3.6 | `python tools/selfcheck.py --day 5` |
-| 6 | LayerNorm, FeedForward, TransformerBlock | 4.1~4.5 | `python tools/selfcheck.py --day 6` |
-| 7 | GPTModel, loss, greedy generation, Smoke 실행 | 4.6~4.7, 5.1.1~5.1.3, 5.2, 5.4 | `python tools/selfcheck.py --day 7 --trace` |
-| 8 | 감성 분류 head, Light 실행, 여건에 따른 Basic 확장 | 6.1~6.3, 6.5~6.7 | `python tools/selfcheck.py --day 8` |
+|  Day | 주제                                               | 먼저 읽을 교재                 | 확인 명령                                   |
+| ---: | -------------------------------------------------- | ------------------------------ | ------------------------------------------- |
+|    1 | LLM과 GPT 기본 개념 (코드 없음)                    | 1장 전체(1.1~1.8)              | `python tools/selfcheck.py --day 1`         |
+|    2 | byte-level BPE                                     | 2.1~2.5                        | `python tools/selfcheck.py --day 2`         |
+|    3 | Next-token Dataset과 Embedding                     | 2.6~2.8                        | `python tools/selfcheck.py --day 3`         |
+|    4 | Single-head Attention                              | 3.1~3.4, 3.5.1                 | `python tools/selfcheck.py --day 4`         |
+|    5 | Causal Multi-Head Attention                        | 3.5.2~3.5.3, 3.6               | `python tools/selfcheck.py --day 5`         |
+|    6 | LayerNorm, FeedForward, TransformerBlock           | 4.1~4.5                        | `python tools/selfcheck.py --day 6`         |
+|    7 | GPTModel, loss, greedy generation, Smoke 실행      | 4.6~4.7, 5.1.1~5.1.3, 5.2, 5.4 | `python tools/selfcheck.py --day 7 --trace` |
+|    8 | 감성 분류 head, Light 실행, 여건에 따른 Basic 확장 | 6.1~6.3, 6.5~6.7               | `python tools/selfcheck.py --day 8`         |
 
 Day 1의 교재 1장 읽기 안내와 참고 자료(영상, 인터랙티브 시각화, 한국어 자료)는 과제 문서 7.1절에 있습니다. 모든 Day를 마치면 `python tools/selfcheck.py --all`로 전체 테스트를 확인하고 `REPORT.md`를 완성합니다.
 
 실행 규모는 Unit -> Smoke -> Light -> Basic 순서로 넓힙니다. 설정은 `src/configs.py`에 있으며, tokenizer와 모델의 vocabulary 크기가 같은지 `assert_vocab_match`로 확인합니다.
 
-| 규모 | 데이터·설정 | 진행 기준 |
-| --- | --- | --- |
-| Smoke | 5천 자, vocab 300, context 32 | 반드시 실행 |
-| Light | 10만 자, vocab 1000, context 64 | Smoke 통과 후 이어서 실행 |
+| 규모  | 데이터·설정                                                 | 진행 기준                     |
+| ----- | ----------------------------------------------------------- | ----------------------------- |
+| Smoke | 5천 자, vocab 300, context 32                               | 반드시 실행                   |
+| Light | 10만 자, vocab 1000, context 64                             | Smoke 통과 후 이어서 실행     |
 | Basic | 사전 학습 텍스트 전체(약 140만 자), vocab 3000, context 128 | 여건이 허락하는 범위까지 실행 |
 
 ## AI 활용
